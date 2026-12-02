@@ -4,6 +4,11 @@ updates:
       directory: /
       schedule:
           interval: monthly
+      groups:
+          react:
+              patterns:
+                  - react
+                  - react-dom
     - package-ecosystem: github-actions
       directory: /
       schedule:

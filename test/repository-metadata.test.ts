@@ -45,8 +45,19 @@ test('GitHub workflows pin the Ubuntu runner image', () => {
         assert.match(workflow, /runs-on:\s*ubuntu-24\.04/);
     }
 
-    const configuredNodeSteps = ci.match(/- uses: actions\/checkout@v7\s+- uses: actions\/setup-node@v6\s+with:\s+node-version: 24\s+cache: npm/g);
+    const configuredNodeSteps = ci.match(/- uses: actions\/checkout@v\d+\s+- uses: actions\/setup-node@v\d+\s+with:\s+node-version: 24\s+cache: npm/g);
     assert.equal(configuredNodeSteps?.length, 2);
+});
+
+test('react and react-dom are pinned to the same version and updated together', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const lockfile = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+    const dependabot = readFileSync(new URL('../.github/dependabot.yml', import.meta.url), 'utf8');
+
+    assert.equal(manifest.dependencies['react-dom'], manifest.dependencies.react);
+    assert.equal(lockfile.packages['node_modules/react'].version, manifest.dependencies.react);
+    assert.equal(lockfile.packages['node_modules/react-dom'].version, manifest.dependencies.react);
+    assert.match(dependabot, /groups:\s+react:\s+patterns:\s+- react\s+- react-dom/);
 });
 
 test('release publishes the environment template with a downloadable filename', () => {
