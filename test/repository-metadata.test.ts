@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { isBuiltin } from 'node:module';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -108,4 +109,31 @@ test('README documents the supported release platforms and non-developer install
     assert.ok(readme.includes('--profile tools run --rm admin-bootstrap'));
     assert.ok(readme.includes('docker compose down -v` permanently deletes'));
     assert.ok(readme.includes('docker compose --env-file .env -f compose.release.yaml up -d'));
+});
+
+test('production server code only imports packages installed in the runtime image', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    const runtimeImports = new Set<string>();
+    for (const directory of ['app', 'src']) {
+        const root = new URL(`../${directory}/`, import.meta.url);
+        for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+            if (!file.endsWith('.ts') || (directory === 'app' && file.startsWith('mock/'))) continue;
+            const source = readFileSync(new URL(file, root), 'utf8');
+            const specifiers = [
+                ...source.matchAll(/\b(?:import|export)\s+(type\s+)?(?:[\w*{}\s,$]+?\s+from\s+)?['"]([^'"]+)['"]/g),
+            ].filter(match => !match[1]).map(match => match[2])
+                .concat([...source.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1]));
+            for (const specifier of specifiers) {
+                if (specifier.startsWith('.') || isBuiltin(specifier)) continue;
+                runtimeImports.add(specifier.split('/').slice(0, specifier.startsWith('@') ? 2 : 1).join('/'));
+            }
+        }
+    }
+
+    assert.ok(runtimeImports.has('pg'), 'Import scan found no runtime packages');
+    for (const name of runtimeImports) {
+        assert.ok(manifest.dependencies[name], `${name} is imported by production code but is not a runtime dependency`);
+    }
+    assert.equal(manifest.dependencies.pdfkit, undefined, 'pdfkit only renders simulator fixtures');
+    assert.ok(manifest.devDependencies.pdfkit);
 });
