@@ -8,6 +8,7 @@ import { formatAddedDate, formatAppDateTime, formatInvoiceDate } from './invoice
 import type { ConnectionStatus } from '../../app/contracts.js';
 import { connectionFailureMessage } from '../../app/connection-errors.js';
 import { ResizableHeader, ResizableTable } from './resizable-table.js';
+import { PdfPreviewDialog, type PdfPreview } from './pdf-preview-dialog.js';
 import './style.css';
 
 type Status = { company: Company | null; companies: Company[]; emailEnabled: boolean; emailTo: string;
@@ -256,6 +257,7 @@ function App() {
     const [selectionMode, setSelectionMode] = useState(false);
     const [selectionBusy, setSelectionBusy] = useState(false);
     const [bulkDownloading, setBulkDownloading] = useState<'zip' | 'pdf' | null>(null);
+    const [pdfPreview, setPdfPreview] = useState<PdfPreview | null>(null);
     const invoiceTableScroll = useRef<HTMLDivElement>(null);
     const [tab, setTab] = useState(new URLSearchParams(location.search).get('view') === 'connections' ? 'connections' : 'inbox');
     const [connectionName, setConnectionName] = useState('');
@@ -803,7 +805,9 @@ function App() {
                                 <span className="invoice-supplier">{i.supplier}</span><small>{i.number}</small></button></td>
                             <td>{formatInvoiceDate(i.issueDate)}</td><td>{i.addedDate ? formatAddedDate(i.addedDate) : '—'}</td>
                             <td className="amount">{i.total} <span>{i.currency}</span></td>
-                            <td><a className="document" href={`/api/invoices/${i.id}/zip?companyId=${currentCompanyId}`}>ZIP ↓</a>{i.pdfReady ? <a className="document" href={`/api/invoices/${i.id}/pdf?companyId=${currentCompanyId}`}>PDF ↓</a> : <span className="muted">Preparing PDF</span>}</td>
+                            <td><a className="document" href={`/api/invoices/${i.id}/zip?companyId=${currentCompanyId}`}>ZIP ↓</a>{i.pdfReady ? <><button type="button" className="document" aria-label={`View PDF of invoice ${i.number}`}
+                                onClick={() => setPdfPreview({ title: `Invoice ${i.number}`, url: `/api/invoices/${i.id}/pdf?companyId=${currentCompanyId}` })}>View</button>
+                                <a className="document" href={`/api/invoices/${i.id}/pdf?companyId=${currentCompanyId}&download=1`}>PDF ↓</a></> : <span className="muted">Preparing PDF</span>}</td>
                         </tr>)}</tbody></ResizableTable></div>
                     {!invoices.length && <div className="empty"><h2>{invoiceTotal ? 'No matching invoices' : 'Your inbox is ready'}</h2><p>{invoiceTotal ? 'Try a different supplier or invoice number.' : 'Run a synchronization to collect invoices from ANAF.'}</p></div>}
                     {matchingTotal > 0 && <nav className="pagination" aria-label="Invoice pages">
@@ -851,6 +855,7 @@ function App() {
         {tab === 'inbox' && selected && currentCompany && <InvoiceDetails invoice={selected} companyId={currentCompany.id} onClose={() => setSelectedId(null)} />}
         {deleteTarget && <DeleteEntityDialog company={deleteTarget} onCancel={() => setDeleteTarget(null)}
             onDelete={() => removeCompany(deleteTarget)} />}
+        {pdfPreview && <PdfPreviewDialog key={pdfPreview.url} preview={pdfPreview} onClose={() => setPdfPreview(null)} />}
     </div>;
 }
 createRoot(document.getElementById('root')!).render(<ThemeProvider><App /></ThemeProvider>);

@@ -35,7 +35,7 @@ test('invoice details open on the right from a scrolled list and remain usable o
     const bounds = (await panel.boundingBox())!;
     expect(bounds.x + bounds.width).toBe(1440);
     expect(bounds.y).toBeLessThan(100);
-    await expect(panel.getByRole('link', { name: 'Download PDF ↓' })).toHaveAttribute('href', '/api/invoices/invoice-39/pdf?companyId=00000000-0000-4000-8000-000000000001');
+    await expect(panel.getByRole('link', { name: 'Download PDF ↓' })).toHaveAttribute('href', '/api/invoices/invoice-39/pdf?companyId=00000000-0000-4000-8000-000000000001&download=1');
     await panel.locator('.details-body').evaluate(element => { element.scrollTop = element.scrollHeight; });
     await expect(panel.getByText('Invoice item 29', { exact: true })).toBeInViewport();
     await expect(panel.getByRole('button', { name: 'Close invoice details' })).toBeInViewport();

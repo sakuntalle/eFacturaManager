@@ -48,7 +48,7 @@ export function InvoiceDetails({ invoice, companyId, onClose }: { invoice: Invoi
         <div className="details-summary">
             <div className="totals"><span>Net {invoice.net} {invoice.currency}</span><span>VAT {invoice.tax} {invoice.currency}</span><b>Invoice amount {invoice.total} {invoice.currency}</b></div>
             <div className="details-downloads"><a className="document" href={`/api/invoices/${invoice.id}/zip?companyId=${companyId}`}>Download ZIP ↓</a>
-                {invoice.pdfReady ? <a className="document" href={`/api/invoices/${invoice.id}/pdf?companyId=${companyId}`}>Download PDF ↓</a> : <span className="muted">Preparing PDF</span>}
+                {invoice.pdfReady ? <a className="document" href={`/api/invoices/${invoice.id}/pdf?companyId=${companyId}&download=1`}>Download PDF ↓</a> : <span className="muted">Preparing PDF</span>}
             </div>
         </div>
     </aside>;
