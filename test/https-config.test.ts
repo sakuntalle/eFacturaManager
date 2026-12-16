@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { config as appConfig } from '../app/config.js';
 import { failureDetails } from '../app/diagnostics.js';
+import { credentialUrl } from './helpers/urls.js';
 
 // The refactored app requires explicit database and document storage settings.
 function config(env: NodeJS.ProcessEnv) {
@@ -44,7 +45,7 @@ test('blank Compose URL settings derive the public origin and callback from the 
 });
 
 test('HTTPS deployment validation rejects invalid origins, ports and partial certificates', () => {
-    for (const url of ['https://user:password@localhost:8765', 'https://localhost:8765/path',
+    for (const url of [credentialUrl('https://localhost:8765', 'user', 'password').href, 'https://localhost:8765/path',
         'https://localhost:8765/?query=1', 'https://localhost:8765/#fragment']) {
         assert.throws(() => config({ ...docker, APP_PUBLIC_URL: url }), /HTTPS origin/);
     }
@@ -66,7 +67,7 @@ test('native HTTP development remains available when HTTPS is not required', () 
 
 test('HTTPS startup diagnostics expose a fixed configuration code without echoing the configured URL', () => {
     try {
-        config({ ...docker, APP_PUBLIC_URL: 'http://user:private-value@localhost:3100' });
+        config({ ...docker, APP_PUBLIC_URL: credentialUrl('http://localhost:3100', 'user', 'private-value').href });
         assert.fail('Legacy HTTP configuration must fail');
     } catch (error) {
         assert.deepEqual(failureDetails(error), { category: 'configuration', configurationCode: 'https_public_url_required' });

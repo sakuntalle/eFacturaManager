@@ -21,7 +21,7 @@ Docker Compose always starts the HTTPS listener. ANAF returns the browser to the
 
 5. Open `https://localhost:8765`, sign in as `admin` with the temporary password in the Git-ignored `.local/admin/README.md`, and complete the mandatory password change. Open **Manage ANAF connections** and connect the primary authorization with your qualified certificate. To use another certificate authorization, add a named connection, link an entity to it, then choose Connect for that connection. The first linked entity supplies its access-check identifier. Each entity can be reassigned in its Settings page.
 
-Do not run the diagnostic CLI listener at the same time: it uses the same callback port. Health checks use the HTTPS listener inside the container.
+Health checks use the HTTPS listener inside the container.
 
 On Linux, the web container runs as UID 1000; ensure it can read the mounted TLS files without making the private key publicly readable. For other hosting environments, terminate HTTPS at a reverse proxy and set the public URL and registered callback to your own exact HTTPS origin. Native Node hosting supports `APP_TLS_CERT_FILE`, `APP_TLS_KEY_FILE`, and `APP_TLS_PORT`.
 

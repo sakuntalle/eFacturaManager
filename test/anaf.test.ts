@@ -1,12 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { AnafClient, getTokens, receivedInvoices } from '../src/anaf.ts';
 import type { Fetch } from '../src/anaf.ts';
-import { authorizationUrl, localRedirect, callbackCode, login } from '../src/oauth.ts';
-import { readTokens, saveArchive, saveTokens } from '../src/storage.ts';
+import { authorizationUrl } from '../src/oauth.ts';
 
 const fixture = { id: '123456', tip: 'FACTURA PRIMITA', data_creare: '202609251100', detalii: 'Synthetic invoice' };
 const reply = (data: unknown, status = 200): Fetch => async () => Response.json(data, { status });
@@ -71,7 +67,7 @@ test('received selection excludes outgoing invoices and errors, accepting diacri
 });
 
 test('download preserves bytes and uses the message ID, not upload ID', async () => {
-    // Only ZIP magic detection is tested here. This POC does not extract/validate archive contents.
+    // Only ZIP magic detection is tested here. The client does not extract or validate archive contents.
     const bytes = Buffer.alloc(30);
     bytes.set([0x50, 0x4b, 3, 4]);
     const fetcher: Fetch = async (input, init) => {
@@ -98,32 +94,6 @@ test('authorization URL uses JWT and unpredictable state supplied by the caller'
     assert.equal(url.searchParams.has('client_secret'), false);
 });
 
-test('callback listener requires HTTPS and an explicitly local address', () => {
-    assert.equal(localRedirect('https://localhost:8765/callback').port, '8765');
-    assert.equal(localRedirect('https://127.0.0.1:8765/callback').hostname, '127.0.0.1');
-    for (const url of ['https://example.com:8765/callback', 'https://0.0.0.0:8765/callback',
-        'https://user:secret@localhost:8765/callback', 'https://localhost/callback', 'https://localhost:8765/callback?x=y',
-        'http://localhost:8765/callback', 'https://localhost:0/callback', 'https://localhost:8765/callback#fragment']) {
-        assert.throws(() => localRedirect(url));
-    }
-});
-
-test('HTTPS login requires local certificate files before contacting ANAF', async () => {
-    const cfg = { clientId: 'test-id', clientSecret: 'test-secret', redirectUri: 'https://localhost:8765/callback' };
-    await assert.rejects(login(cfg, async () => {}), /ANAF_TLS_CERT_FILE/);
-    await assert.rejects(login({ ...cfg, tlsCertFile: 'missing-cert.pem', tlsKeyFile: 'missing-key.pem' }, async () => {}), /Cannot read the local HTTPS/);
-});
-
-test('callback rejects missing/mismatched/duplicated state, duplicate code and authorization errors', () => {
-    const url = (query: string) => new URL(`https://localhost:8765/callback?${query}`);
-    assert.equal(callbackCode(url('state=expected&code=one-use-code'), 'expected'), 'one-use-code');
-    for (const query of ['code=secret', 'state=wrong&code=secret',
-        'state=expected&state=wrong&code=secret', 'state=expected',
-        'state=expected&code=a&code=secret', 'state=expected&error=denied&error_description=secret']) {
-        assert.throws(() => callbackCode(url(query), 'expected'), error => error instanceof Error && !error.message.includes('secret'));
-    }
-});
-
 test('token exchange uses Basic auth and form encoding; refresh token rotation is preserved', async () => {
     const fetcher: Fetch = async (input, init) => {
         assert.equal(String(input), 'https://logincert.anaf.ro/anaf-oauth2/v1/token');
@@ -144,25 +114,4 @@ test('malformed OAuth success and OAuth error bodies do not leak secrets', async
     await assert.rejects(getTokens({ clientId: 'id', clientSecret: 'secret' }, new URLSearchParams(),
         reply({ error: 'invalid_grant', error_description: 'secret-code' })),
     error => error instanceof Error && !error.message.includes('secret-code'));
-});
-
-test('token storage replaces old tokens and restricts permissions on POSIX', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'anaf-poc-'));
-    try {
-        await saveTokens(root, { access_token: 'old', obtained_at: '' });
-        await saveTokens(root, { access_token: 'new', refresh_token: 'rotated', obtained_at: '' });
-        assert.equal((await readTokens(join(root, 'tokens.json'))).refresh_token, 'rotated');
-        if (process.platform !== 'win32') assert.equal((await stat(join(root, 'tokens.json'))).mode & 0o777, 0o600);
-    } finally { await rm(root, { recursive: true, force: true }); }
-});
-
-test('archives are scoped by environment/company and originals cannot be overwritten', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'anaf-poc-'));
-    try {
-        const path = await saveArchive(root, 'prod', '1234', '5678', Buffer.from('original'));
-        assert.equal(path, join(root, 'prod', '1234', '5678.zip'));
-        await assert.rejects(saveArchive(root, 'prod', '1234', '5678', Buffer.from('changed')), { code: 'EEXIST' });
-        assert.equal(await readFile(path, 'utf8'), 'original');
-        await assert.rejects(saveArchive(root, 'prod', '../1234', '5678', Buffer.from('bad')));
-    } finally { await rm(root, { recursive: true, force: true }); }
 });

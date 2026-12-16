@@ -2,12 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { config } from './helpers/config.js';
+import { credentialUrl } from './helpers/urls.js';
 import { AnafConnection, type ConnectionStore } from '../app/connection.js';
 import { isolatedEnvironment, FIRST_LOGIN_LIVE_ORIGIN, FIRST_LOGIN_MOCK_ORIGIN }
     from '../scripts/first-login-environment.mjs';
 
 test('fresh-login live instance uses a separate database and its own HTTPS ANAF callback', () => {
-    const source = new URL('postgres://tester:private@127.0.0.1:55432/live_db');
+    const source = credentialUrl('postgres://127.0.0.1:55432/live_db', 'tester', 'private');
     const base = { ANAF_MODE: 'live', ANAF_CIF: '12345678', ANAF_CLIENT_ID: 'private-id',
         ANAF_CLIENT_SECRET: 'private-secret', ANAF_TOKEN_ENCRYPTION_KEY: 'private-key',
         ANAF_REDIRECT_URI: 'https://localhost:8765/callback', SMTP_HOST: 'private.example.test', EMAIL_FROM: 'sender@example.test' };
@@ -31,7 +32,7 @@ test('fresh-login live instance uses a separate database and its own HTTPS ANAF 
 test('new connection in the isolated live workspace is disconnected and can be authorized', async () => {
     const base = { ANAF_CIF: '12345678', ANAF_CLIENT_ID: 'private-id', ANAF_CLIENT_SECRET: 'private-secret',
         ANAF_TOKEN_ENCRYPTION_KEY: randomBytes(32).toString('base64') };
-    const env = isolatedEnvironment(new URL('postgres://tester:private@127.0.0.1:55432/live_db'),
+    const env = isolatedEnvironment(credentialUrl('postgres://127.0.0.1:55432/live_db', 'tester', 'private'),
         'efactura_first_login_123456789abc', 'live', base);
     const store: ConnectionStore = {
         connection: async () => null,

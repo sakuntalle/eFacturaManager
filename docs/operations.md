@@ -40,7 +40,7 @@ Keep the same database and application-secrets volumes. Losing the encryption ke
 
 Signing out ends the browser session. Disconnecting an ANAF connection deletes its locally stored authorization and pauses collection for linked entities, while preserving collected documents and other connections. It does not revoke the grant at ANAF. An in-flight request or an existing email job may still finish.
 
-Live authorization and invoice retrieval have been verified with real company invoices. Automated connection tests use simulated ANAF responses over real local HTTPS and PostgreSQL; they do not exercise the real certificate provider. The diagnostic CLI described in [docs/poc.md](poc.md) is independent of the app and is not needed for normal setup.
+Live authorization and invoice retrieval have been verified with real company invoices. Automated connection tests use simulated ANAF responses over real local HTTPS and PostgreSQL; they do not exercise the real certificate provider.
 
 ## Email settings and delivery
 
