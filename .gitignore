@@ -4,7 +4,6 @@ code-review.csv
 !.env.example
 !.env.release.example
 .local/
-downloads/
 node_modules/
 *.log
 dist/

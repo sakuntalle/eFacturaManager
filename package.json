@@ -16,14 +16,12 @@
         "node": ">=24"
     },
     "scripts": {
-        "poc": "node --env-file-if-exists=.env src/cli.ts",
         "test": "node --import tsx --test test/*.test.ts",
         "build": "tsc && tsc -p web/tsconfig.json && vite build",
         "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json",
         "start": "node --env-file-if-exists=.env dist/server/app/api.js",
         "worker": "node --env-file-if-exists=.env dist/server/app/worker.js",
         "dev": "concurrently -k \"tsx watch --env-file-if-exists=.env app/api.ts\" \"tsx watch --env-file-if-exists=.env app/worker.ts\" \"vite\"",
-        "test:oauth": "node scripts/oauth-https.mjs",
         "test:browser": "playwright test",
         "test:connection": "npm run build && node scripts/connection-integration.mjs",
         "test:entities": "node --import tsx --env-file=.env scripts/entities-integration.mjs",
