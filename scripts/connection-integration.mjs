@@ -18,7 +18,7 @@ import { integrationOrigin } from './integration-target.mjs';
 const origin = integrationOrigin({ TEST_APP_URL: 'https://localhost:9876' });
 const caFile = join(execFileSync('mkcert', ['-CAROOT'], { encoding: 'utf8' }).trim(), 'rootCA.pem');
 const ca = await readFile(caFile);
-const sourceUrl = new URL(process.env.DATABASE_URL ?? 'postgres://efactura:local-development@127.0.0.1:55432/efactura');
+const sourceUrl = new URL(process.env.DATABASE_URL);
 const databaseName = `efactura_connection_${randomBytes(6).toString('hex')}`;
 const testUrl = new URL(sourceUrl);
 testUrl.pathname = `/${databaseName}`;

@@ -23,7 +23,7 @@
         "worker": "node --env-file-if-exists=.env dist/server/app/worker.js",
         "dev": "concurrently -k \"tsx watch --env-file-if-exists=.env app/api.ts\" \"tsx watch --env-file-if-exists=.env app/worker.ts\" \"vite\"",
         "test:browser": "playwright test",
-        "test:connection": "npm run build && node scripts/connection-integration.mjs",
+        "test:connection": "npm run build && node --env-file=.env scripts/connection-integration.mjs",
         "test:entities": "node --import tsx --env-file=.env scripts/entities-integration.mjs",
         "test:admin": "node --import tsx --env-file=.env scripts/admin-bootstrap-integration.mjs",
         "test:reset": "node --import tsx --env-file=.env scripts/password-reset-integration.mjs",
