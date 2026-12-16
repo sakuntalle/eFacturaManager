@@ -3,6 +3,11 @@ import type { Invoice } from './contracts.js';
 
 export type InvoiceDocumentKind = 'zip' | 'pdf';
 
+export function invoiceDocumentDisposition(messageId: string, kind: InvoiceDocumentKind, download: unknown): string {
+    const disposition = kind === 'pdf' && download !== '1' ? 'inline' : 'attachment';
+    return `${disposition}; filename="invoice-${messageId}.${kind}"`;
+}
+
 export function bulkInvoiceIds(value: unknown): string[] {
     if (!Array.isArray(value) || value.length < 1 || value.some(id => typeof id !== 'string')) {
         throw new Error('Select at least one invoice.');

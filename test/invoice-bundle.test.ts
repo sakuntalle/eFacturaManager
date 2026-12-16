@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { unzipSync } from 'fflate';
 import type { Invoice } from '../app/contracts.js';
-import { bulkInvoiceIds, createInvoiceBundle } from '../app/invoice-bundle.js';
+import { bulkInvoiceIds, createInvoiceBundle, invoiceDocumentDisposition } from '../app/invoice-bundle.js';
 
 function invoice(messageId: string): Invoice {
     return { id: `00000000-0000-4000-8000-${messageId.padStart(12, '0')}`, messageId,
@@ -29,4 +29,13 @@ test('bulk invoice selection is not capped at one page', () => {
     assert.deepEqual(bulkInvoiceIds(ids), ids);
     assert.throws(() => bulkInvoiceIds([]), /at least one/);
     assert.throws(() => bulkInvoiceIds([ids[0], ids[0]]), /unique/);
+});
+
+test('invoice PDFs open inline for preview and download only when requested; ZIPs always download', () => {
+    assert.equal(invoiceDocumentDisposition('900001', 'pdf', undefined), 'inline; filename="invoice-900001.pdf"');
+    assert.equal(invoiceDocumentDisposition('900001', 'pdf', '1'), 'attachment; filename="invoice-900001.pdf"');
+    assert.equal(invoiceDocumentDisposition('900001', 'pdf', 'true'), 'inline; filename="invoice-900001.pdf"');
+    assert.equal(invoiceDocumentDisposition('900001', 'pdf', ['1', '1']), 'inline; filename="invoice-900001.pdf"');
+    assert.equal(invoiceDocumentDisposition('900001', 'zip', undefined), 'attachment; filename="invoice-900001.zip"');
+    assert.equal(invoiceDocumentDisposition('900001', 'zip', '1'), 'attachment; filename="invoice-900001.zip"');
 });

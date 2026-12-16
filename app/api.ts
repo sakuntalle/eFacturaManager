@@ -16,7 +16,7 @@ import { ADMIN_USERNAME, passwordHash, verifyPassword } from './admin-auth.js';
 import { diagnosticReference, logFailure, logInfo } from './diagnostics.js';
 import { PasswordResets } from './password-reset.js';
 import { SmtpNotificationChannel } from './adapters/email.js';
-import { bulkInvoiceIds, createInvoiceBundle } from './invoice-bundle.js';
+import { bulkInvoiceIds, createInvoiceBundle, invoiceDocumentDisposition } from './invoice-bundle.js';
 import { publicSmtp, smtpInput, SMTP_REQUIRED_FOR_NOTIFICATIONS } from './smtp-settings.js';
 
 const app = await runtime().catch(error => { logFailure('web', 'startup', error); process.exit(1); });
@@ -249,14 +249,14 @@ class ApiController {
         res.send(Buffer.from(bytes));
     }
     @Get('invoices/:id/:kind') async download(@Param('id') id: string, @Param('kind') kind: string,
-        @Query('companyId') companyId: string | undefined, @Res() res: Response) {
+        @Query('companyId') companyId: string | undefined, @Query('download') download: string | undefined, @Res() res: Response) {
         if (kind !== 'zip' && kind !== 'pdf') throw new NotFoundException();
         const item = await this.selected(companyId);
         const invoice = await item.repo.invoice(uuid(id));
         if (!invoice || (kind === 'pdf' && !invoice.pdfReady)) throw new NotFoundException('Document is not ready.');
         const bytes = await item.files.read(invoice.messageId, kind);
         res.setHeader('Content-Type', kind === 'zip' ? 'application/zip' : 'application/pdf');
-        res.setHeader('Content-Disposition', `attachment; filename="invoice-${invoice.messageId}.${kind}"`);
+        res.setHeader('Content-Disposition', invoiceDocumentDisposition(invoice.messageId, kind, download));
         res.send(bytes);
     }
     @Post('sync') async sync(@Query('companyId') companyId?: string) {
