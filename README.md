@@ -88,7 +88,7 @@ One authorization can serve multiple entities when the certificate has access to
 
 Select an entity under **Managed companies** or **Managed individuals**, then use:
 
-- **Invoices:** search by supplier or invoice number, open a row for details, preview its PDF with **View**, and download its original ZIP or generated PDF. Date headings change the sort order. **Select all** can select matching invoices across pages for a bulk download.
+- **Invoices:** search by supplier or invoice number, open a row for details, open its PDF in a new tab with **View**, and download its original ZIP or generated PDF. Date headings change the sort order. **Select all** can select matching invoices across pages for a bulk download.
 - **Activity:** follow synchronization, PDF generation and email delivery. Failed tasks can be retried here.
 - **Settings:** change the entity's polling interval, notification recipient or linked ANAF connection.
 

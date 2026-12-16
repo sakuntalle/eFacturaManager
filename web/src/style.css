@@ -259,11 +259,6 @@ tr.selected { background: var(--accent-soft); }
 .invoice-dialog { background: var(--surface); width: 460px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); padding: 28px; border: 1px solid var(--border); border-radius: 14px; color: var(--text); box-shadow: 0 24px 80px var(--shadow); }
 .invoice-dialog::backdrop { background: var(--backdrop); }
 .invoice-dialog h2 { margin-top: 20px; font-size: 21px; }
-.pdf-preview-dialog { width: 1000px; }
-.pdf-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.pdf-preview-header h2 { margin: 0; overflow-wrap: anywhere; }
-.pdf-preview-dialog iframe { display: block; width: 100%; height: min(70vh, 850px); border: 1px solid var(--border); background: white; }
-.pdf-preview-dialog .dialog-actions { flex-wrap: wrap; align-items: center; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .danger { width: auto; border: 1px solid var(--error-text); border-radius: 8px; padding: 10px 15px;
     background: var(--error-bg); color: var(--error-text); font-weight: 600; }
